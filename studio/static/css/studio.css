@@ -72,11 +72,17 @@ h3 { font-size: .85rem; margin-top: 1.2em; }
 
 /* -------------------------------------------------------------- layout -- */
 
-.studio-layout { height: calc(100vh - 3rem); display: grid; grid-template-columns: 1fr 24rem; }
+.studio-layout { height: calc(100vh - 3rem); height: calc(100dvh - 3rem); display: grid; grid-template-columns: 1fr 24rem; }
 @media (max-width: 900px) { .studio-layout { grid-template-columns: 1fr; grid-template-rows: 50vh 1fr; } }
 
-.stage { position: relative; overflow: hidden; }
-#canvas { display: block; width: 100%; height: 100%; }
+.stage { position: relative; overflow: hidden; min-height: 14rem; }
+/* Absolutely positioned: a percentage height inside a grid item can resolve to 0 in some browsers (seen as an
+   empty viewport in Firefox), which would leave the canvas with no size. */
+#canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.stage-error {
+  position: absolute; left: .8rem; right: .8rem; top: .8rem; z-index: 2; padding: .7rem .9rem;
+  border: 1px solid var(--bad-dim); border-radius: var(--radius); background: #3a1b1a; color: #ffd6d3; font-size: .82rem;
+}
 .hint {
   position: absolute; left: 1rem; bottom: 1rem; color: var(--text-faint);
   font-size: .72rem; pointer-events: none;
@@ -142,3 +148,5 @@ textarea { resize: vertical; font-family: var(--mono); }
 .primitive-card__title { font-size: .78rem; color: var(--text); text-transform: capitalize; }
 .primitive-card__remove { background: none; border: 0; color: var(--text-faint); cursor: pointer; font-size: .9rem; }
 .primitive-card__remove:hover { color: var(--bad); }
+
+@media (max-width: 900px) { .topbar h1 { font-size: .9rem; } .panel { border-left: 0; border-top: 1px solid var(--line); } input, select, textarea { font-size: 16px; } .btn { min-height: 2.4rem; } }

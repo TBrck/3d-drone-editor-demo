@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1013">
+<title>AeroFrame Geometry Editor</title>
+<link rel="stylesheet" href="editor.css">
+<!-- Dev mode (served from the repo root): bare imports resolve to the vendored three.js.
+     The single-file build (scripts/build_editor.sh) bundles everything and removes this map. -->
+<script type="importmap">
+{ "imports": {
+  "three": "../web/vendor/three.module.js",
+  "three/addons/": "../web/vendor/addons/",
+  "three/addons/controls/TransformControls.js": "./vendor/addons/controls/TransformControls.js",
+  "three/addons/exporters/GLTFExporter.js": "./vendor/addons/exporters/GLTFExporter.js",
+  "three/addons/exporters/STLExporter.js": "./vendor/addons/exporters/STLExporter.js"
+} }
+</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="view"></canvas>
+  <div id="banner" hidden></div>
+
+  <header id="toolbar">
+    <strong class="title">Geometry Editor</strong>
+    <div class="spacer"></div>
+    <button class="btn" data-add="box">+ Box</button>
+    <button class="btn" data-add="cylinder">+ Cyl</button>
+    <button class="btn" data-add="sphere">+ Sphere</button>
+    <button class="btn ghost" id="fit-btn" title="Frame the part">Fit</button>
+  </header>
+
+  <section id="sheet">
+    <div id="handle" role="button" aria-label="Toggle panel"><span></span></div>
+    <nav id="tabs">
+      <button data-tab="shapes" class="on">Shapes</button>
+      <button data-tab="part">Part</button>
+      <button data-tab="file">Save / Load</button>
+    </nav>
+
+    <div class="tab" id="tab-shapes">
+      <ul id="prim-list"></ul>
+      <div id="prim-editor" hidden>
+        <div class="row">
+          <label>Combine <select id="p-op"><option>union</option><option>subtract</option><option>intersect</option></select></label>
+          <button class="btn ghost danger" id="p-del">Delete</button>
+          <button class="btn ghost" id="p-dup">Duplicate</button>
+        </div>
+        <div class="grid" id="p-dims"></div>
+        <h4>Position (mm)</h4>
+        <div class="grid g3" id="p-pos"></div>
+        <h4>Rotation (deg)</h4>
+        <div class="grid g3" id="p-rot"></div>
+        <div class="row gizmo">
+          <span>Drag handles:</span>
+          <button class="btn ghost on" data-gizmo="off">Off</button>
+          <button class="btn ghost" data-gizmo="translate">Move</button>
+          <button class="btn ghost" data-gizmo="rotate">Rotate</button>
+        </div>
+      </div>
+      <p class="note" id="empty-note">Add a shape with the buttons at the top, then tap it (in the list or in the 3D view) to edit it. The first shape is the base; each later one is combined with it.</p>
+    </div>
+
+    <div class="tab" id="tab-part" hidden>
+      <div class="grid">
+        <label>Key <input id="m-key" autocapitalize="none" spellcheck="false"></label>
+        <label>Name <input id="m-name"></label>
+        <label>Material <select id="m-material"></select></label>
+        <label>Process <select id="m-process"></select></label>
+        <label>Quantity <input id="m-qty" type="number" min="1" inputmode="numeric"></label>
+        <label class="check"><input id="m-critical" type="checkbox"> Critical</label>
+      </div>
+      <label>Summary <textarea id="m-summary" rows="2"></textarea></label>
+      <label>Design notes (one per line) <textarea id="m-notes" rows="3"></textarea></label>
+      <h4>Placement in vehicle (mm / deg)</h4>
+      <div class="grid g3" id="m-pos"></div>
+      <div class="grid g3" id="m-rot"></div>
+      <label class="check"><input id="show-drone" type="checkbox" checked> Show AeroFrame drone for scale</label>
+    </div>
+
+    <div class="tab" id="tab-file" hidden>
+      <p class="note">Your parts are <b>saved automatically in this browser</b> (local storage). Use the buttons below to keep a copy as a file or move work between phone and computer.</p>
+      <div class="row wrap">
+        <select id="part-select"></select>
+        <button class="btn" id="new-part">+ New part</button>
+        <button class="btn ghost danger" id="del-part">Delete part</button>
+      </div>
+      <div class="row wrap">
+        <button class="btn" id="dl-json">Download parts (.json)</button>
+        <label class="btn ghost filebtn">Open .json<input type="file" id="open-json" accept=".json,application/json" hidden></label>
+      </div>
+      <div class="row wrap">
+        <button class="btn" id="copy-json">Copy as JSON</button>
+      </div>
+      <label>Paste JSON to load <textarea id="paste-box" rows="3" spellcheck="false" placeholder='{"schema_version":"1.0","parts":[...]}'></textarea></label>
+      <div class="row wrap"><button class="btn ghost" id="paste-load">Load pasted JSON</button></div>
+      <div class="row wrap">
+        <button class="btn ghost" id="dl-glb">Export 3D (.glb)</button>
+        <button class="btn ghost" id="dl-stl">Export mesh (.stl)</button>
+      </div>
+      <p class="note">The .json uses the same format as <code>src/drone_demo/custom_parts.json</code>: copy it there (or open it) and run the local studio's Rebuild to get the exact CAD solid, mass and analysis. This page previews shapes quickly; <i>subtract</i> and <i>intersect</i> shapes are shown as translucent ghosts and are only cut for real in that rebuild.</p>
+      <div id="save-status" class="note"></div>
+    </div>
+  </section>
+</div>
+<script type="module" src="editor.js"></script>
+</body>
+</html>

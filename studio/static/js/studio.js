@@ -30,6 +30,17 @@ const glbLoader = new GLTFLoader();
 
 // ------------------------------------------------------------------ boot --
 
+function showStageError(msg) {
+  let el = document.getElementById('stage-error');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'stage-error'; el.className = 'stage-error';
+    document.querySelector('.stage').appendChild(el);
+  }
+  el.textContent = msg;
+}
+window.addEventListener('error', (e) => showStageError('Studio error: ' + (e.message || e.error)));
+window.addEventListener('unhandledrejection', (e) => showStageError('Studio error: ' + (e.reason?.message || e.reason)));
+
 async function boot() {
   const manifestResp = await fetch('/context/assets/manifest.json');
   manifest = await manifestResp.json();
@@ -370,7 +381,8 @@ async function updatePreview() {
       body: JSON.stringify({ shape }),
     });
   } catch (e) {
-    return; // network hiccup -- leave the last good preview in place
+    showStageError('Preview server unreachable -- is `python -m drone_demo studio` still running?');
+    return;
   }
   if (!resp.ok) {
     const body = await resp.json().catch(() => ({}));

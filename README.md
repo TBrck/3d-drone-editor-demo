@@ -347,3 +347,18 @@ than one that has none:
 ## Licence
 
 MIT.
+
+---
+
+## Geometry editor (browser-only, phone-friendly)
+
+`editor/` is a static, server-less editor for the studio's primitive parts (box / cylinder / sphere, union / subtract /
+intersect). It works in Chrome, Firefox and Safari, on desktop and phone, and saves automatically in the browser
+(localStorage). Download / copy / paste the parts as JSON in the same format as `src/drone_demo/custom_parts.json`.
+
+* Single file (double-click to open, or host anywhere): `editor/dist/aeroframe-editor.html`
+* From source: `python -m http.server` in the repo root, then open `/editor/index.html`
+* Rebuild the single file: `npm i --prefix .editor-build esbuild && python scripts/build_editor.py`
+
+The preview is approximate: subtract / intersect shapes are drawn as translucent ghosts. The exact CAD solid comes from
+the local studio (`python -m drone_demo studio`, then *Rebuild*).
